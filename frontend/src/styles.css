@@ -248,3 +248,14 @@ kbd {
 }
 .drawer a kbd { font-size: .65rem; opacity: .6; }
 .drawer a.active kbd { background: transparent; border-color: var(--g-on-primary-container); color: var(--g-on-primary-container); }
+
+/* Cart panel: exactly one screen tall on desktop; only the item lines scroll, Charge is always visible. */
+.cart-footer { padding: .75rem 1.25rem 1rem; border-top: 1px solid var(--g-divider); background: #fff; border-radius: 0 0 16px 16px; }
+.cart-checkout .mb-3:last-child { margin-bottom: 0 !important; }
+@media (min-width: 992px) {
+  /* 140px = app bar + page title above the panel before it sticks */
+  .cart-panel { display: flex; flex-direction: column; height: calc(100vh - 140px); min-height: 460px; }
+  .cart-panel .cart-lines { flex: 1 1 0; min-height: 72px; max-height: none; overflow-y: auto; }
+  .cart-panel .cart-checkout { flex: 0 1 auto; overflow-y: auto; padding-top: .75rem; padding-bottom: .75rem; }
+  .cart-panel .cart-footer { flex-shrink: 0; }
+}

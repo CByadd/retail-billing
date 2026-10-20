@@ -332,7 +332,7 @@ export default function Explore() {
             ))}
             {!cart.length && <li className="list-group-item"><Empty icon="upc-scan">Scan or tap items to start a bill</Empty></li>}
           </ul>
-          <div className="card-body border-top">
+          <div className="card-body border-top cart-checkout">
             <div className="row g-2 mb-3">
               <div className="col-7">
                 <input className="form-control form-control-sm" placeholder="Customer name (optional)" aria-label="Customer name, optional"
@@ -379,7 +379,10 @@ export default function Explore() {
                 )}
               </div>
             )}
-            <button className="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2" disabled={busy || !cart.length}>
+          </div>
+          {/* Pinned footer: Charge stays on screen however long the cart gets. */}
+          <div className="cart-footer">
+            <button className="btn btn-primary btn-lg w-100 d-flex justify-content-center align-items-center gap-2" disabled={busy || !cart.length}>
               {busy ? <span className="spinner-border spinner-border-sm" /> : <>Charge {money(total)}{finePointer && <kbd className="ms-1">F9</kbd>}</>}
             </button>
           </div>
