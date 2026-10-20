@@ -44,7 +44,7 @@ export default function Users() {
     <div className="row g-3">
       <div className="col-lg-4">
         <form className="card" onSubmit={submit}>
-          <div className="card-header"><i className="bi bi-person-plus me-2" />Add user</div>
+          <div className="card-header">Add user</div>
           <div className="card-body">
             <label className="form-label" htmlFor="u-name">Name</label>
             <input id="u-name" className="form-control mb-3" required maxLength={100}
@@ -60,7 +60,7 @@ export default function Users() {
               <option value="USER">Cashier (USER)</option>
               <option value="ADMIN">Administrator (ADMIN)</option>
             </select>
-            <button className="btn btn-warning w-100" disabled={busy}>Save user</button>
+            <button className="btn btn-primary w-100" disabled={busy}>Save user</button>
           </div>
         </form>
       </div>
@@ -72,13 +72,13 @@ export default function Users() {
               <tbody>
                 {list.map((u) => (
                   <tr key={u.id}>
-                    <td>{u.name}</td>
+                    <td className="text-nowrap"><span className="avatar me-2" style={{ width: 28, height: 28, fontSize: '.8rem' }}>{u.name.charAt(0).toUpperCase()}</span>{u.name}</td>
                     <td>{u.email}</td>
-                    <td><span className={`badge text-bg-${u.role === 'ADMIN' ? 'warning' : 'secondary'}`}>{u.role}</span></td>
+                    <td><span className={`badge text-bg-${u.role === 'ADMIN' ? 'primary' : 'secondary'}`}>{u.role === 'ADMIN' ? 'Admin' : 'Cashier'}</span></td>
                     <td className="small">{dateTime(u.createdAt)}</td>
                     <td className="text-end">
                       {u.email !== me.email && (
-                        <button className="btn btn-sm btn-outline-danger" onClick={() => remove(u)} aria-label={`Delete ${u.email}`}>
+                        <button className="btn-icon danger" onClick={() => remove(u)} aria-label={`Delete ${u.email}`} title="Delete">
                           <i className="bi bi-trash" />
                         </button>
                       )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { api, errorMessage } from '../api'
+import { Empty, SearchBar, Thumb } from '../components'
 
 const EMPTY = { name: '', description: '', bgColor: '#1e88e5' }
 
@@ -67,7 +68,7 @@ export default function Categories() {
       <div className="col-lg-4">
         <form className="card" onSubmit={submit}>
           <div className="card-header">
-            <i className={`bi bi-${editing ? 'pencil' : 'plus-circle'} me-2`} />{editing ? 'Edit category' : 'Add category'}
+            {editing ? 'Edit category' : 'Add category'}
           </div>
           <div className="card-body">
             <label className="form-label" htmlFor="c-name">Name</label>
@@ -76,46 +77,42 @@ export default function Categories() {
             <label className="form-label" htmlFor="c-desc">Description</label>
             <textarea id="c-desc" className="form-control mb-3" rows={2} maxLength={500}
               value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-            <label className="form-label" htmlFor="c-color">Background colour</label>
+            <label className="form-label" htmlFor="c-color">Colour</label>
             <input id="c-color" type="color" className="form-control form-control-color mb-3"
               value={form.bgColor} onChange={(e) => setForm({ ...form, bgColor: e.target.value })} />
             <label className="form-label" htmlFor="c-image">Image {editing && <small className="text-body-secondary">(leave empty to keep)</small>}</label>
             <input key={fileKey} id="c-image" type="file" className="form-control mb-3" accept="image/png,image/jpeg,image/webp,image/gif"
               onChange={(e) => setImage(e.target.files[0] || null)} />
             <div className="d-flex gap-2">
-              {editing && <button type="button" className="btn btn-secondary" onClick={reset}>Cancel</button>}
-              <button className="btn btn-warning flex-grow-1" disabled={busy}>{editing ? 'Update category' : 'Save category'}</button>
+              {editing && <button type="button" className="btn btn-text" onClick={reset}>Cancel</button>}
+              <button className="btn btn-primary flex-grow-1" disabled={busy}>{editing ? 'Update category' : 'Save category'}</button>
             </div>
           </div>
         </form>
       </div>
       <div className="col-lg-8">
-        <div className="input-group mb-3">
-          <span className="input-group-text"><i className="bi bi-search" /></span>
-          <input className="form-control" placeholder="Search categories" aria-label="Search categories"
-            value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+        <SearchBar value={search} onChange={setSearch} label="Search categories" />
         <div className="row row-cols-1 row-cols-md-2 g-3">
           {visible.map((c) => (
             <div className="col" key={c.id}>
-              <div className="card text-white h-100" style={{ background: c.bgColor }}>
+              <div className="card h-100" style={{ borderTop: `4px solid ${c.bgColor}` }}>
                 <div className="card-body d-flex align-items-center gap-3">
-                  {c.imageUrl ? <img src={c.imageUrl} alt="" className="thumb" /> : <div className="thumb" />}
-                  <div className="flex-grow-1">
-                    <div className="fw-semibold">{c.name}</div>
-                    <small>{c.itemCount} items</small>
+                  <Thumb src={c.imageUrl} name={c.name} color={c.bgColor} />
+                  <div className="flex-grow-1 min-w-0" style={{ minWidth: 0 }}>
+                    <div className="fw-medium">{c.name}</div>
+                    <small className="text-body-secondary d-block text-truncate">{c.itemCount} items{c.description ? ` · ${c.description}` : ''}</small>
                   </div>
-                  <button className="btn btn-sm btn-light" onClick={() => edit(c)} aria-label={`Edit ${c.name}`}>
+                  <button className="btn-icon" onClick={() => edit(c)} aria-label={`Edit ${c.name}`} title="Edit">
                     <i className="bi bi-pencil" />
                   </button>
-                  <button className="btn btn-sm btn-danger" onClick={() => remove(c)} aria-label={`Delete ${c.name}`}>
+                  <button className="btn-icon danger" onClick={() => remove(c)} aria-label={`Delete ${c.name}`} title="Delete">
                     <i className="bi bi-trash" />
                   </button>
                 </div>
               </div>
             </div>
           ))}
-          {!visible.length && <p className="text-body-secondary">No categories</p>}
+          {!visible.length && <div className="col-12"><Empty icon="tags">No categories</Empty></div>}
         </div>
       </div>
     </div>

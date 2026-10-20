@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { api, errorMessage, money } from '../api'
+import { Empty, SearchBar, Thumb } from '../components'
 
 const EMPTY = { name: '', description: '', price: '', stock: '', categoryId: '' }
 const LOW_STOCK = 5
@@ -64,6 +65,7 @@ export default function Items() {
     }
   }
 
+  const colorOf = Object.fromEntries(categories.map((c) => [c.id, c.bgColor]))
   const q = search.trim().toLowerCase()
   const visible = items.filter((i) => i.name.toLowerCase().includes(q) || i.categoryName.toLowerCase().includes(q))
 
@@ -72,7 +74,7 @@ export default function Items() {
       <div className="col-lg-4">
         <form className="card" onSubmit={submit}>
           <div className="card-header">
-            <i className={`bi bi-${editing ? 'pencil' : 'plus-circle'} me-2`} />{editing ? 'Edit item' : 'Add item'}
+            {editing ? 'Edit item' : 'Add item'}
           </div>
           <div className="card-body">
             {!categories.length && <div className="alert alert-info small">Create a category first.</div>}
@@ -98,36 +100,32 @@ export default function Items() {
             <input key={fileKey} id="i-image" type="file" className="form-control mb-3" accept="image/png,image/jpeg,image/webp,image/gif"
               onChange={(e) => setImage(e.target.files[0] || null)} />
             <div className="d-flex gap-2">
-              {editing && <button type="button" className="btn btn-secondary" onClick={reset}>Cancel</button>}
-              <button className="btn btn-warning flex-grow-1" disabled={busy}>{editing ? 'Update item' : 'Save item'}</button>
+              {editing && <button type="button" className="btn btn-text" onClick={reset}>Cancel</button>}
+              <button className="btn btn-primary flex-grow-1" disabled={busy}>{editing ? 'Update item' : 'Save item'}</button>
             </div>
           </div>
         </form>
       </div>
       <div className="col-lg-8">
-        <div className="input-group mb-3">
-          <span className="input-group-text"><i className="bi bi-search" /></span>
-          <input className="form-control" placeholder="Search by item or category" aria-label="Search items"
-            value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        <ul className="list-group">
+        <SearchBar value={search} onChange={setSearch} label="Search by item or category" />
+        <div className="card"><ul className="list-group list-group-flush rounded-4">
           {visible.map((i) => (
             <li className="list-group-item d-flex align-items-center gap-3" key={i.id}>
-              {i.imageUrl ? <img src={i.imageUrl} alt="" className="thumb" /> : <div className="thumb" />}
+              <Thumb src={i.imageUrl} name={i.name} color={colorOf[i.categoryId]} />
               <div className="flex-grow-1">
-                <div className="fw-semibold">{i.name}</div>
+                <div className="fw-medium">{i.name}</div>
                 <small className="text-body-secondary">{i.categoryName}</small>
               </div>
               <span className={`badge text-bg-${i.stock === 0 ? 'danger' : i.stock <= LOW_STOCK ? 'warning' : 'secondary'}`}>
                 {i.stock === 0 ? 'Out of stock' : `${i.stock} in stock`}
               </span>
-              <span className="text-warning">{money(i.price)}</span>
-              <button className="btn btn-sm btn-outline-light" onClick={() => edit(i)} aria-label={`Edit ${i.name}`}><i className="bi bi-pencil" /></button>
-              <button className="btn btn-sm btn-outline-danger" onClick={() => remove(i)} aria-label={`Delete ${i.name}`}><i className="bi bi-trash" /></button>
+              <span className="price text-nowrap">{money(i.price)}</span>
+              <button className="btn-icon" onClick={() => edit(i)} aria-label={`Edit ${i.name}`} title="Edit"><i className="bi bi-pencil" /></button>
+              <button className="btn-icon danger" onClick={() => remove(i)} aria-label={`Delete ${i.name}`} title="Delete"><i className="bi bi-trash" /></button>
             </li>
           ))}
-          {!visible.length && <li className="list-group-item text-body-secondary">No items</li>}
-        </ul>
+          {!visible.length && <li className="list-group-item"><Empty icon="box-seam">No items</Empty></li>}
+        </ul></div>
       </div>
     </div>
   )

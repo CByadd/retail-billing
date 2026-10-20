@@ -43,9 +43,9 @@ export default function Receipt({ order, onClose }) {
               </div>
               <p className="text-center small mt-3 mb-0">Thank you for shopping with us!</p>
             </div>
-            <div className="modal-footer no-print">
-              <button className="btn btn-secondary" onClick={onClose} autoFocus>Close</button>
-              <button className="btn btn-warning" onClick={() => window.print()}>
+            <div className="modal-footer no-print border-0 pt-0">
+              <button className="btn btn-text" onClick={onClose} autoFocus>Close</button>
+              <button className="btn btn-primary" onClick={() => window.print()}>
                 <i className="bi bi-printer me-1" />Print
               </button>
             </div>

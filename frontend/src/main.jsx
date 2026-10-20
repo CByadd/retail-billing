@@ -1,6 +1,6 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap-icons/font/bootstrap-icons.min.css'
@@ -15,45 +15,55 @@ import Users from './pages/Users'
 import Orders from './pages/Orders'
 
 const NAV = [
-  { to: '/dashboard', label: 'Dashboard', icon: 'speedometer2' },
-  { to: '/explore', label: 'Explore', icon: 'cart3' },
-  { to: '/items', label: 'Manage Items', icon: 'box-seam', admin: true },
-  { to: '/categories', label: 'Manage Categories', icon: 'tags', admin: true },
-  { to: '/users', label: 'Manage Users', icon: 'people', admin: true },
-  { to: '/orders', label: 'Order History', icon: 'clock-history' },
+  { to: '/dashboard', label: 'Dashboard', icon: 'grid-1x2' },
+  { to: '/explore', label: 'New bill', icon: 'receipt' },
+  { to: '/orders', label: 'Order history', icon: 'clock-history' },
+  { to: '/items', label: 'Items', icon: 'box-seam', admin: true },
+  { to: '/categories', label: 'Categories', icon: 'tags', admin: true },
+  { to: '/users', label: 'Users', icon: 'people', admin: true },
 ]
 
 function Layout({ children }) {
   const { user, logout } = useAuth()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const links = NAV.filter((n) => !n.admin || user.role === 'ADMIN')
+  const link = (n) => (
+    <NavLink key={n.to} to={n.to} onClick={() => setDrawerOpen(false)}>
+      <i className={`bi bi-${n.icon}`} />{n.label}
+    </NavLink>
+  )
+
   return (
     <>
-      <nav className="navbar navbar-expand-xl bg-body-tertiary border-bottom no-print">
-        <div className="container-fluid">
-          <span className="navbar-brand fw-semibold"><i className="bi bi-receipt me-2 text-warning" />Retail Billing</span>
-          <button className="navbar-toggler" type="button" aria-label="Toggle navigation" aria-expanded={menuOpen}
-            aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>
-            <span className="navbar-toggler-icon" />
+      <header className="app-bar no-print">
+        <button className="btn-icon d-lg-none" aria-label="Main menu" aria-expanded={drawerOpen} aria-controls="drawer"
+          onClick={() => setDrawerOpen(!drawerOpen)}>
+          <i className="bi bi-list" />
+        </button>
+        <span className="app-title"><span className="app-logo"><i className="bi bi-receipt" /></span>Retail Billing</span>
+        <div className="ms-auto d-flex align-items-center gap-2">
+          <span className="d-none d-sm-inline small text-body-secondary text-end lh-sm">
+            {user.name}<br /><span className="badge text-bg-primary">{user.role === 'ADMIN' ? 'Admin' : 'Cashier'}</span>
+          </span>
+          <span className="avatar" title={user.email}>{user.name.charAt(0).toUpperCase()}</span>
+          <button className="btn-icon" onClick={logout} aria-label="Sign out" title="Sign out">
+            <i className="bi bi-box-arrow-right" />
           </button>
-          <div id="main-nav" className={`collapse navbar-collapse ${menuOpen ? 'show' : ''}`}>
-            <ul className="navbar-nav me-auto">
-              {NAV.filter((n) => !n.admin || user.role === 'ADMIN').map((n) => (
-                <li className="nav-item" key={n.to}>
-                  <NavLink className="nav-link text-nowrap" to={n.to} onClick={() => setMenuOpen(false)}><i className={`bi bi-${n.icon} me-1`} />{n.label}</NavLink>
-                </li>
-              ))}
-            </ul>
-            <span className="navbar-text me-3 small">
-              <i className="bi bi-person-circle me-1" />{user.name}
-              <span className="badge text-bg-secondary ms-2">{user.role}</span>
-            </span>
-            <button className="btn btn-outline-light btn-sm" onClick={logout}>
-              <i className="bi bi-box-arrow-right me-1" />Logout
-            </button>
-          </div>
         </div>
-      </nav>
-      <main className="container-fluid py-3">{children}</main>
+      </header>
+      <div className="app-shell">
+        <nav id="drawer" className={`drawer no-print ${drawerOpen ? 'open' : ''}`} aria-label="Main">
+          {links.filter((n) => !n.admin).map(link)}
+          {user.role === 'ADMIN' && <div className="drawer-label">Manage</div>}
+          {links.filter((n) => n.admin).map(link)}
+        </nav>
+        {drawerOpen && <div className="scrim d-lg-none" onClick={() => setDrawerOpen(false)} />}
+        <main className="content">
+          <h1 className="page-title">{NAV.find((n) => n.to === pathname)?.label}</h1>
+          {children}
+        </main>
+      </div>
     </>
   )
 }
@@ -64,7 +74,8 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <Toaster position="top-right" toastOptions={{ style: { background: '#2b3035', color: '#fff' } }} />
+        {/* Material snackbar style */}
+        <Toaster position="bottom-center" toastOptions={{ style: { background: '#303030', color: '#f2f2f2', borderRadius: 8 } }} />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/dashboard" element={page(<Dashboard />)} />

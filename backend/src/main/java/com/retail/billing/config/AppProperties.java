@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties("app")
 public record AppProperties(Jwt jwt, Admin admin, BigDecimal taxRate, ZoneId timeZone,
-                            Razorpay razorpay) {
+                            Razorpay razorpay, boolean sampleData) {
 
     public record Jwt(String secret, Duration ttl) {}
 
