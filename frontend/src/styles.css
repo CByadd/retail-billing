@@ -1,0 +1,18 @@
+body { background: #1a1d21; }
+
+.item-card { cursor: pointer; transition: transform .1s, border-color .1s; }
+.item-card:hover, .item-card:focus-visible { transform: translateY(-2px); border-color: var(--bs-warning) !important; }
+.thumb { width: 56px; height: 56px; object-fit: cover; border-radius: .5rem; background: #343a40; }
+.thumb-lg { width: 100%; height: 120px; object-fit: cover; background: #343a40; }
+.category-chip { cursor: pointer; min-width: 140px; border: 2px solid transparent; }
+.category-chip.active { border-color: #fff; }
+.cart-panel { position: sticky; top: 1rem; }
+.cart-lines { max-height: 38vh; overflow-y: auto; }
+.stat-card i { font-size: 2rem; }
+
+@media print {
+  #root, .no-print, .modal-backdrop { display: none !important; }
+  body { background: #fff; }
+  .receipt-modal { position: static !important; display: block !important; }
+  .receipt-modal .modal-content { color: #000; background: #fff; border: 0; }
+}

@@ -1,0 +1,46 @@
+# Render Blueprint: Dashboard > New > Blueprint > pick this repo.
+# Creates the Spring Boot API and its PostgreSQL database, wired together without copying any password.
+services:
+  - type: web
+    name: retail-billing-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /actuator/health
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: retail-billing-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: retail-billing-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: retail-billing-db, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: retail-billing-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: retail-billing-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      # Asked for once when you create the Blueprint; used to create the first admin.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Optional, for UPI. Leave empty to offer cash only.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+
+databases:
+  - name: retail-billing-db
+    databaseName: retail_billing
+    user: retail_billing
+    plan: free # expires after 30 days; upgrade to basic-256mb to keep data
+    region: singapore
