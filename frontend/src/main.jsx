@@ -55,21 +55,26 @@ function Layout({ children }) {
           <i className="bi bi-list" />
         </button>
         <span className="app-title"><span className="app-logo"><i className="bi bi-receipt" /></span>Retail Billing</span>
-        <div className="ms-auto d-flex align-items-center gap-2">
-          <span className="d-none d-sm-inline small text-body-secondary text-end lh-sm">
-            {user.name}<br /><span className="badge text-bg-primary">{user.role === 'ADMIN' ? 'Admin' : 'Cashier'}</span>
-          </span>
-          <span className="avatar" title={user.email}>{user.name.charAt(0).toUpperCase()}</span>
-          <button className="btn-icon" onClick={logout} aria-label="Sign out" title="Sign out">
-            <i className="bi bi-box-arrow-right" />
-          </button>
-        </div>
       </header>
       <div className="app-shell">
         <nav id="drawer" className={`drawer no-print ${drawerOpen ? 'open' : ''}`} aria-label="Main">
           {links.filter((n) => !n.admin).map(link)}
           {user.role === 'ADMIN' && <div className="drawer-label">Manage</div>}
           {links.filter((n) => n.admin).map(link)}
+          <div className="drawer-account">
+            <div className="d-flex align-items-center gap-2 px-3 pb-2">
+              <span className="avatar flex-shrink-0">{user.name.charAt(0).toUpperCase()}</span>
+              <div className="lh-sm" style={{ minWidth: 0 }}>
+                <div className="small fw-medium text-truncate">
+                  {user.name} <span className="badge text-bg-primary ms-1">{user.role === 'ADMIN' ? 'Admin' : 'Cashier'}</span>
+                </div>
+                <div className="small text-body-secondary text-truncate" title={user.email}>{user.email}</div>
+              </div>
+            </div>
+            <button type="button" className="drawer-link" onClick={logout}>
+              <i className="bi bi-box-arrow-left" />Sign out
+            </button>
+          </div>
         </nav>
         {drawerOpen && <div className="scrim d-lg-none" onClick={() => setDrawerOpen(false)} />}
         <main className="content">

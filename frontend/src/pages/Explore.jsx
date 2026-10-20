@@ -227,8 +227,8 @@ export default function Explore() {
   const colorOf = Object.fromEntries(categories.map((c) => [c.id, c.bgColor]))
 
   return (
-    <div className="row g-3">
-      <div className="col-lg-7 col-xl-8">
+    <div className="pos">
+      <div className="pos-main">
         <div className="search-bar mb-3">
           <i className="bi bi-upc-scan" />
           <input ref={searchRef} placeholder="Scan barcode or type item name, then Enter" aria-label="Scan or search items"
@@ -301,7 +301,7 @@ export default function Explore() {
         {items !== null && !visible.length && <Empty icon="search">No items match</Empty>}
       </div>
 
-      <div className="col-lg-5 col-xl-4">
+      <div className="pos-side">
         <form id="cart" ref={cartRef} className="card cart-panel" onSubmit={placeOrder}>
           <div className="card-header d-flex justify-content-between align-items-center">
             <span>Cart <span className="text-body-secondary fw-normal">· {units} {units === 1 ? 'item' : 'items'}</span></span>
