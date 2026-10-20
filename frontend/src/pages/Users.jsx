@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { api, dateTime, errorMessage } from '../api'
 import { useAuth } from '../auth'
+import { SkeletonRows } from '../components'
 
 const EMPTY = { name: '', email: '', password: '', role: 'USER' }
 
 export default function Users() {
   const { user: me } = useAuth()
-  const [list, setList] = useState([])
+  const [list, setList] = useState(null) // null while loading
   const [form, setForm] = useState(EMPTY)
   const [busy, setBusy] = useState(false)
 
@@ -66,11 +67,12 @@ export default function Users() {
       </div>
       <div className="col-lg-8">
         <div className="card">
+          {list === null && <SkeletonRows rows={4} />}
           <div className="table-responsive">
             <table className="table align-middle mb-0">
               <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Created</th><th /></tr></thead>
               <tbody>
-                {list.map((u) => (
+                {(list ?? []).map((u) => (
                   <tr key={u.id}>
                     <td className="text-nowrap"><span className="avatar me-2" style={{ width: 28, height: 28, fontSize: '.8rem' }}>{u.name.charAt(0).toUpperCase()}</span>{u.name}</td>
                     <td>{u.email}</td>

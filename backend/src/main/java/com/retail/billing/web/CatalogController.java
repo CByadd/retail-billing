@@ -89,16 +89,20 @@ public class CatalogController {
     public ItemResponse createItem(@Valid @ModelAttribute ItemForm form,
                                    @RequestParam(required = false) MultipartFile image) {
         Category category = category(form.categoryId());
+        checkCodeFree(form.code(), null);
         String url = images.store(image);
-        return ItemResponse.of(items.save(
-                new Item(form.name().strip(), form.description(), form.price(), form.stock(), category, url)));
+        Item item = new Item(form.name().strip(), form.description(), form.price(), form.stock(), category, url);
+        item.setCode(form.code());
+        return ItemResponse.of(items.save(item));
     }
 
     @PutMapping(value = "/items/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ItemResponse updateItem(@PathVariable Long id, @Valid @ModelAttribute ItemForm form,
                                    @RequestParam(required = false) MultipartFile image) {
         Item item = item(id);
+        checkCodeFree(form.code(), id);
         item.update(form.name().strip(), form.description(), form.price(), form.stock(), category(form.categoryId()));
+        item.setCode(form.code());
         String url = images.store(image);
         String old = item.getImageUrl();
         if (url != null) item.setImageUrl(url);
@@ -118,6 +122,13 @@ public class CatalogController {
     private void checkNameFree(String name, Long exceptId) {
         categories.findByNameIgnoreCase(name.strip()).filter(c -> !c.getId().equals(exceptId)).ifPresent(c -> {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Category already exists");
+        });
+    }
+
+    private void checkCodeFree(String code, Long exceptId) {
+        if (code == null || code.isBlank()) return;
+        items.findByCode(code.strip()).filter(i -> !i.getId().equals(exceptId)).ifPresent(i -> {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Code " + code.strip() + " is already used by " + i.getName());
         });
     }
 

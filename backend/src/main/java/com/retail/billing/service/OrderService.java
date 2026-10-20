@@ -32,6 +32,7 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Service
 public class OrderService {
+    public static final String WALK_IN = "Walk-in customer";
     private static final DateTimeFormatter NUMBER_DATE = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     private final SecureRandom random = new SecureRandom();
     private final ItemRepository items;
@@ -76,7 +77,7 @@ public class OrderService {
                 subtotal = subtotal.add(item.getPrice().multiply(BigDecimal.valueOf(e.getValue())));
             }
             BigDecimal tax = subtotal.multiply(props.taxRate()).setScale(2, RoundingMode.HALF_UP);
-            return orders.save(new Order(newOrderNumber(), customerName.strip(), phone.strip(), orderItems,
+            return orders.save(new Order(newOrderNumber(), blankTo(customerName, WALK_IN), blankTo(phone, null), orderItems,
                     subtotal.setScale(2, RoundingMode.HALF_UP), tax, method, cashier));
         });
 
@@ -133,6 +134,10 @@ public class OrderService {
                     o.failed();
                     o.getItems().forEach(i -> items.addStock(i.getItemId(), i.getQuantity()));
                 }));
+    }
+
+    private static String blankTo(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value.strip();
     }
 
     private String newOrderNumber() {

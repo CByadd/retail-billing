@@ -16,6 +16,7 @@ public class Item {
     private Category category;
     private String imageUrl;
     private int stock;
+    private String code;
     private Instant createdAt = Instant.now();
 
     protected Item() {}
@@ -34,6 +35,11 @@ public class Item {
     }
 
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+    /** Barcode / short code; blank is stored as null so the unique index allows many items without one. */
+    public void setCode(String code) { this.code = code == null || code.isBlank() ? null : code.strip(); }
+
+    public String getCode() { return code; }
 
     public Long getId() { return id; }
     public String getName() { return name; }

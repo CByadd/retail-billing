@@ -1,6 +1,6 @@
-import { StrictMode, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap-icons/font/bootstrap-icons.min.css'
@@ -26,13 +26,26 @@ const NAV = [
 function Layout({ children }) {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const links = NAV.filter((n) => !n.admin || user.role === 'ADMIN')
   const link = (n) => (
     <NavLink key={n.to} to={n.to} onClick={() => setDrawerOpen(false)}>
       <i className={`bi bi-${n.icon}`} />{n.label}
+      <kbd className="ms-auto d-none d-lg-inline" aria-hidden="true">Alt+{links.indexOf(n) + 1}</kbd>
     </NavLink>
   )
+
+  // Alt+1..6 jumps between pages from anywhere, so the till never needs the mouse.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return
+      const target = links[Number(e.key) - 1]
+      if (target) { e.preventDefault(); navigate(target.to) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [links, navigate])
 
   return (
     <>

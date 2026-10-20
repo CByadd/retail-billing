@@ -40,12 +40,13 @@ public final class Dtos {
             @Size(max = 500) String description,
             @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal price,
             @NotNull @Min(0) @Max(1_000_000) Integer stock,
+            @Size(max = 64) @Pattern(regexp = "\\s*[A-Za-z0-9._-]*\\s*", message = "may only contain letters, digits, dot, dash and underscore") String code,
             @NotNull Long categoryId) {}
 
-    public record ItemResponse(Long id, String name, String description, BigDecimal price, int stock,
+    public record ItemResponse(Long id, String name, String description, BigDecimal price, int stock, String code,
                                Long categoryId, String categoryName, String imageUrl) {
         static ItemResponse of(Item i) {
-            return new ItemResponse(i.getId(), i.getName(), i.getDescription(), i.getPrice(), i.getStock(),
+            return new ItemResponse(i.getId(), i.getName(), i.getDescription(), i.getPrice(), i.getStock(), i.getCode(),
                     i.getCategory().getId(), i.getCategory().getName(), i.getImageUrl());
         }
     }
@@ -65,8 +66,9 @@ public final class Dtos {
     public record OrderLine(@NotNull Long itemId, @Min(1) @Max(10_000) int quantity) {}
 
     public record OrderRequest(
-            @NotBlank @Size(max = 100) String customerName,
-            @NotBlank @Pattern(regexp = "\\+?[0-9 -]{7,19}", message = "must be a valid phone number") String phone,
+            // Both optional: most counter sales are walk-in customers.
+            @Size(max = 100) String customerName,
+            @Pattern(regexp = "(\\+?[0-9 -]{7,19})?", message = "must be a valid phone number") String phone,
             @NotEmpty @Size(max = 200) List<@Valid OrderLine> items,
             @NotNull PaymentMethod paymentMethod) {}
 

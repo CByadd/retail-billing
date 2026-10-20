@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { api, errorMessage, money } from '../api'
-import { Empty, SearchBar, Thumb } from '../components'
+import { Empty, SearchBar, SkeletonRows, Thumb } from '../components'
 
-const EMPTY = { name: '', description: '', price: '', stock: '', categoryId: '' }
+const EMPTY = { name: '', description: '', price: '', stock: '', code: '', categoryId: '' }
 const LOW_STOCK = 5
 
 export default function Items() {
-  const [items, setItems] = useState([])
+  const [items, setItems] = useState(null) // null while loading
   const [categories, setCategories] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null)
@@ -48,7 +48,7 @@ export default function Items() {
 
   const edit = (i) => {
     setEditing(i.id)
-    setForm({ name: i.name, description: i.description || '', price: i.price, stock: i.stock, categoryId: i.categoryId })
+    setForm({ name: i.name, description: i.description || '', price: i.price, stock: i.stock, code: i.code || '', categoryId: i.categoryId })
     setImage(null)
     setFileKey((k) => k + 1)
   }
@@ -67,7 +67,7 @@ export default function Items() {
 
   const colorOf = Object.fromEntries(categories.map((c) => [c.id, c.bgColor]))
   const q = search.trim().toLowerCase()
-  const visible = items.filter((i) => i.name.toLowerCase().includes(q) || i.categoryName.toLowerCase().includes(q))
+  const visible = (items ?? []).filter((i) => i.name.toLowerCase().includes(q) || i.categoryName.toLowerCase().includes(q) || i.code?.toLowerCase().includes(q))
 
   return (
     <div className="row g-3">
@@ -93,6 +93,12 @@ export default function Items() {
             <label className="form-label" htmlFor="i-stock">Stock (units)</label>
             <input id="i-stock" type="number" min="0" max="1000000" step="1" className="form-control mb-3" required
               value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} />
+            <label className="form-label" htmlFor="i-code">Barcode / code <small className="text-body-secondary">(optional, scan or type)</small></label>
+            {/* Scanners send Enter after the code; don't let that submit the form half-filled. */}
+            <input id="i-code" className="form-control mb-3" maxLength={64} pattern="[A-Za-z0-9._\-]*" autoComplete="off"
+              title="Letters, digits, dot, dash or underscore" value={form.code}
+              onChange={(e) => setForm({ ...form, code: e.target.value.trim() })}
+              onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()} />
             <label className="form-label" htmlFor="i-desc">Description</label>
             <textarea id="i-desc" className="form-control mb-3" rows={2} maxLength={500}
               value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
@@ -107,14 +113,14 @@ export default function Items() {
         </form>
       </div>
       <div className="col-lg-8">
-        <SearchBar value={search} onChange={setSearch} label="Search by item or category" />
-        <div className="card"><ul className="list-group list-group-flush rounded-4">
+        <SearchBar value={search} onChange={setSearch} label="Search by item, category or code" />
+        <div className="card">{items === null ? <SkeletonRows avatar rows={6} /> : <ul className="list-group list-group-flush rounded-4">
           {visible.map((i) => (
             <li className="list-group-item d-flex align-items-center gap-3" key={i.id}>
               <Thumb src={i.imageUrl} name={i.name} color={colorOf[i.categoryId]} />
               <div className="flex-grow-1">
                 <div className="fw-medium">{i.name}</div>
-                <small className="text-body-secondary">{i.categoryName}</small>
+                <small className="text-body-secondary">{i.categoryName}{i.code && <> · <span className="font-monospace">{i.code}</span></>}</small>
               </div>
               <span className={`badge text-bg-${i.stock === 0 ? 'danger' : i.stock <= LOW_STOCK ? 'warning' : 'secondary'}`}>
                 {i.stock === 0 ? 'Out of stock' : `${i.stock} in stock`}
@@ -125,7 +131,7 @@ export default function Items() {
             </li>
           ))}
           {!visible.length && <li className="list-group-item"><Empty icon="box-seam">No items</Empty></li>}
-        </ul></div>
+        </ul>}</div>
       </div>
     </div>
   )

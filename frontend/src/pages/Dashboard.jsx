@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { api, errorMessage, money } from '../api'
 import OrdersTable from './OrdersTable'
+import { Skeleton, SkeletonRows } from '../components'
 
 export default function Dashboard() {
   const [data, setData] = useState(null)
@@ -11,7 +12,21 @@ export default function Dashboard() {
     api.get('/dashboard').then((r) => setData(r.data)).catch((e) => toast.error(errorMessage(e)))
   }, [])
 
-  if (!data) return <div className="text-center p-5"><span className="spinner-border text-primary" /></div>
+  if (!data) return (
+    <div role="status" aria-label="Loading dashboard">
+      <div className="row g-3 mb-4">
+        {[0, 1, 2].map((i) => (
+          <div className="col-sm-6 col-lg-4" key={i}>
+            <div className="card"><div className="card-body d-flex align-items-center gap-3">
+              <Skeleton width={48} height={48} style={{ borderRadius: '50%', flexShrink: 0 }} />
+              <div className="flex-grow-1"><Skeleton width="50%" height={12} className="mb-2" /><Skeleton width="70%" height={26} /></div>
+            </div></div>
+          </div>
+        ))}
+      </div>
+      <div className="card"><SkeletonRows rows={5} /></div>
+    </div>
+  )
 
   return (
     <>

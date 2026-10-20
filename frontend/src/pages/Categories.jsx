@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { api, errorMessage } from '../api'
-import { Empty, SearchBar, Thumb } from '../components'
+import { Empty, SearchBar, SkeletonRows, Thumb } from '../components'
 
 const EMPTY = { name: '', description: '', bgColor: '#1e88e5' }
 
 export default function Categories() {
-  const [list, setList] = useState([])
+  const [list, setList] = useState(null) // null while loading
   const [form, setForm] = useState(EMPTY)
   const [image, setImage] = useState(null)
   const [editing, setEditing] = useState(null)
@@ -61,7 +61,7 @@ export default function Categories() {
     }
   }
 
-  const visible = list.filter((c) => c.name.toLowerCase().includes(search.trim().toLowerCase()))
+  const visible = (list ?? []).filter((c) => c.name.toLowerCase().includes(search.trim().toLowerCase()))
 
   return (
     <div className="row g-3">
@@ -92,6 +92,7 @@ export default function Categories() {
       </div>
       <div className="col-lg-8">
         <SearchBar value={search} onChange={setSearch} label="Search categories" />
+        {list === null && <div className="card"><SkeletonRows avatar rows={4} /></div>}
         <div className="row row-cols-1 row-cols-md-2 g-3">
           {visible.map((c) => (
             <div className="col" key={c.id}>

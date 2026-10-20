@@ -25,6 +25,8 @@ public final class Repositories {
     public interface ItemRepository extends JpaRepository<Item, Long> {
         boolean existsByCategoryId(Long categoryId);
 
+        Optional<Item> findByCode(String code);
+
         @Query("select i.category.id, count(i) from Item i group by i.category.id")
         List<Object[]> countPerCategory();
 
